@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Student Result Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-item:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-800 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/95 backdrop-blur-md shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <a href="{{ url_for('index') }}" class="flex items-center space-x-2">
+                    <i class="fas fa-graduation-cap text-3xl bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent"></i>
+                    <span class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
+                        SmartResultSystem
+                    </span>
+                </a>
+                
+                <button class="md:hidden text-gray-600" id="mobile-menu-btn">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    {% if session.user_id %}
+                        {% if session.role == 'admin' %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="text-gray-700 hover:text-purple-600 transition">
+                                <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                            </a>
+                            <a href="{{ url_for('manage_students') }}" class="text-gray-700 hover:text-purple-600 transition">
+                                <i class="fas fa-users mr-2"></i>Students
+                            </a>
+                            <a href="{{ url_for('manage_subjects') }}" class="text-gray-700 hover:text-purple-600 transition">
+                                <i class="fas fa-book mr-2"></i>Subjects
+                            </a>
+                            <a href="{{ url_for('manage_marks') }}" class="text-gray-700 hover:text-purple-600 transition">
+                                <i class="fas fa-chart-line mr-2"></i>Marks
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('student_dashboard') }}" class="text-gray-700 hover:text-purple-600 transition">
+                                <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                            </a>
+                            <a href="{{ url_for('student_marksheet') }}" class="text-gray-700 hover:text-purple-600 transition">
+                                <i class="fas fa-file-alt mr-2"></i>Marksheet
+                            </a>
+                            <a href="{{ url_for('student_analytics') }}" class="text-gray-700 hover:text-purple-600 transition">
+                                <i class="fas fa-chart-bar mr-2"></i>Analytics
+                            </a>
+                        {% endif %}
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white">
+                                <i class="fas fa-user text-sm"></i>
+                            </div>
+                            <span class="text-gray-700">{{ session.username }}</span>
+                            <a href="{{ url_for('logout') }}" class="text-red-500 hover:text-red-600 transition">
+                                <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 space-y-3">
+            {% if session.user_id %}
+                {% if session.role == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="block py-2 text-gray-700 hover:text-purple-600">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </a>
+                    <a href="{{ url_for('manage_students') }}" class="block py-2 text-gray-700 hover:text-purple-600">
+                        <i class="fas fa-users mr-2"></i>Students
+                    </a>
+                    <a href="{{ url_for('manage_subjects') }}" class="block py-2 text-gray-700 hover:text-purple-600">
+                        <i class="fas fa-book mr-2"></i>Subjects
+                    </a>
+                    <a href="{{ url_for('manage_marks') }}" class="block py-2 text-gray-700 hover:text-purple-600">
+                        <i class="fas fa-chart-line mr-2"></i>Marks
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('student_dashboard') }}" class="block py-2 text-gray-700 hover:text-purple-600">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </a>
+                    <a href="{{ url_for('student_marksheet') }}" class="block py-2 text-gray-700 hover:text-purple-600">
+                        <i class="fas fa-file-alt mr-2"></i>Marksheet
+                    </a>
+                    <a href="{{ url_for('student_analytics') }}" class="block py-2 text-gray-700 hover:text-purple-600">
+                        <i class="fas fa-chart-bar mr-2"></i>Analytics
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="block py-2 text-red-500">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8 min-h-screen">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="fade-in mb-6 p-4 rounded-lg shadow-lg {% if category == 'success' %}bg-green-500{% elif category == 'danger' %}bg-red-500{% else %}bg-blue-500{% endif %} text-white">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} mr-3 text-xl"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                            <button onclick="this.parentElement.parentElement.remove()" class="text-white hover:text-gray-200">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+   <!-- Footer -->
+<footer class="bg-gray-900 text-white py-8 mt-12">
+    <div class="container mx-auto px-4">
+        
+        <!-- Center everything -->
+        <div class="flex flex-col items-center text-center space-y-4">
+            
+            <!-- Title + Icon -->
+            <div class="flex flex-col items-center">
+                <i class="fas fa-graduation-cap text-3xl text-purple-400 mb-2"></i>
+                <span class="text-xl font-bold">Smart Result Management System</span>
+                <p class="text-gray-400 text-sm mt-1">
+                    Empowering Education Through Technology
+                </p>
+            </div>
+
+            <!-- Copyright -->
+            <div>
+                <p class="mb-1">
+                    <i class="far fa-copyright mr-1"></i> 2026 All Rights Reserved
+                </p>
+                <p class="text-gray-400 text-sm">
+                    Version 2.0 | Developed with 
+                    <i class="fas fa-heart text-red-500"></i> for Education
+                </p>
+            </div>
+
+        </div>
+    </div>
+</footer>
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn')?.addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+        
+    
+    </script>
+</body>
+</html>

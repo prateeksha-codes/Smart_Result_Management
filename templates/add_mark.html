@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="fade-in max-w-3xl mx-auto">
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="gradient-bg px-6 py-4">
+            <h4 class="text-white text-2xl font-bold">
+                <i class="fas fa-edit mr-2"></i>Add/Update Marks
+            </h4>
+        </div>
+        <div class="p-8">
+            <form method="POST" class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">
+                        <i class="fas fa-user-graduate text-purple-600 mr-2"></i>Select Student
+                    </label>
+                    <select name="student_id" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none">
+                        <option value="">Choose a student...</option>
+                        {% for student in students %}
+                        <option value="{{ student.id }}">{{ student.name }} ({{ student.roll_number }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">
+                        <i class="fas fa-book text-purple-600 mr-2"></i>Select Subject
+                    </label>
+                    <select name="subject_id" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none">
+                        <option value="">Choose a subject...</option>
+                        {% for subject in subjects %}
+                        <option value="{{ subject.id }}">{{ subject.subject_name }} ({{ subject.subject_code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">
+                        <i class="fas fa-percent text-purple-600 mr-2"></i>Marks Obtained
+                    </label>
+                    <input type="number" name="marks_obtained" required 
+                           min="0" max="100" step="0.01" placeholder="Enter marks (0-100)"
+                           class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition">
+                    <p class="text-sm text-gray-500 mt-1">Enter marks between 0 and 100</p>
+                </div>
+                
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-lg">
+                    <div class="flex items-start">
+                        <i class="fas fa-info-circle text-yellow-500 mr-2 mt-1"></i>
+                        <div>
+                            <p class="font-semibold text-yellow-700">Note:</p>
+                            <p class="text-sm text-yellow-600">If marks already exist for this student-subject combination, they will be updated.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-4 pt-4">
+                    <a href="{{ url_for('manage_marks') }}" 
+                       class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-3 rounded-lg font-semibold transition">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition transform hover:scale-105">
+                        <i class="fas fa-save mr-2"></i>Save Marks
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

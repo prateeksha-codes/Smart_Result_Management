@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="fade-in">
+    <h2 class="text-3xl font-bold text-white mb-6">
+        <i class="fas fa-chart-line mr-3"></i>Performance Analytics
+    </h2>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Performance Chart -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <canvas id="performanceChart" class="w-full h-96"></canvas>
+            </div>
+        </div>
+        
+        <!-- Weak Subjects -->
+        <div>
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="bg-yellow-500 px-6 py-4">
+                    <h5 class="text-white text-xl font-bold">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>Weak Subjects
+                    </h5>
+                </div>
+                <div class="p-6">
+                    {% if weak_subjects %}
+                        {% for subject in weak_subjects %}
+                        <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg mb-3">
+                            <p class="font-bold text-red-700">{{ subject.subject }}</p>
+                            <p class="text-sm text-red-600">Marks: {{ subject.marks }}/100</p>
+                            <p class="text-xs text-red-500 mt-1">{{ subject.suggestion }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-trophy text-green-500 text-2xl mr-3"></i>
+                                <div>
+                                    <p class="font-bold text-green-700">Excellent Performance!</p>
+                                    <p class="text-sm text-green-600">No weak subjects detected.</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Attendance Tracking -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="bg-blue-500 px-6 py-4">
+                <h5 class="text-white text-xl font-bold">
+                    <i class="fas fa-calendar-check mr-2"></i>Attendance Tracking
+                </h5>
+            </div>
+            <div class="p-6">
+                {% if attendance_data %}
+                    <div class="space-y-4">
+                        {% for att in attendance_data %}
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="font-semibold text-gray-700">{{ att.subject }}</span>
+                                <span class="text-sm {% if att.status == 'Good' %}text-green-600{% else %}text-red-600{% endif %}">
+                                    {{ att.percentage }}%
+                                </span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="{% if att.status == 'Good' %}bg-green-500{% else %}bg-red-500{% endif %} h-2 rounded-full" 
+                                     style="width: {{ att.percentage }}%"></div>
+                            </div>
+                            <div class="mt-1">
+                                <span class="text-xs {% if att.status == 'Good' %}text-green-600{% else %}text-red-600{% endif %}">
+                                    <i class="fas {% if att.status == 'Good' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} mr-1"></i>
+                                    {{ att.status }}
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray-500 text-center py-8">No attendance records found.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Improvement Suggestions -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="bg-green-500 px-6 py-4">
+                <h5 class="text-white text-xl font-bold">
+                    <i class="fas fa-lightbulb mr-2"></i>Improvement Suggestions
+                </h5>
+            </div>
+            <div class="p-6">
+                <ul class="space-y-3">
+                    {% if weak_subjects %}
+                        <li class="flex items-start">
+                            <i class="fas fa-book-open text-purple-600 mr-3 mt-1"></i>
+                            <span>Focus more time on weak subjects</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-pen-alt text-purple-600 mr-3 mt-1"></i>
+                            <span>Practice previous year question papers</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-chalkboard-teacher text-purple-600 mr-3 mt-1"></i>
+                            <span>Attend extra classes for difficult topics</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-users text-purple-600 mr-3 mt-1"></i>
+                            <span>Form study groups for collaborative learning</span>
+                        </li>
+                    {% else %}
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-yellow-500 mr-3 mt-1"></i>
+                            <span>Keep up the excellent performance!</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-bullseye text-purple-600 mr-3 mt-1"></i>
+                            <span>Aim for higher grades in all subjects</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-hand-sparkles text-purple-600 mr-3 mt-1"></i>
+                            <span>Help classmates who are struggling</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-trophy text-yellow-500 mr-3 mt-1"></i>
+                            <span>Participate in academic competitions</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ subjects|tojson }},
+            datasets: [{
+                label: 'Your Marks',
+                data: {{ marks_values|tojson }},
+                borderColor: 'rgb(102, 126, 234)',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: 'rgb(102, 126, 234)',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }, {
+                label: 'Class Average',
+                data: {{ avg_marks|tojson }},
+                borderColor: 'rgb(118, 75, 162)',
+                backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: 'rgb(118, 75, 162)',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: {
+                        drawBorder: false
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    padding: 10,
+                    cornerRadius: 10
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

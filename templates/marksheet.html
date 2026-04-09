@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="fade-in">
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="gradient-bg px-6 py-4">
+            <h4 class="text-white text-2xl font-bold">
+                <i class="fas fa-file-alt mr-2"></i>Student Marksheet
+            </h4>
+        </div>
+        <div class="p-8">
+            <!-- Student Info -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 pb-6 border-b border-gray-200">
+                <div>
+                    <p class="text-gray-600"><strong>Name:</strong> {{ student.name }}</p>
+                    <p class="text-gray-600 mt-2"><strong>Roll Number:</strong> {{ student.roll_number }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-600"><strong>Department:</strong> {{ student.department }}</p>
+                    <p class="text-gray-600 mt-2"><strong>Semester:</strong> {{ student.semester }}</p>
+                </div>
+            </div>
+            
+            <!-- Marks Table -->
+            <div class="overflow-x-auto mb-8">
+                <table class="w-full">
+                    <thead>
+                        <tr class="gradient-bg text-white">
+                            <th class="py-3 px-4 text-left">Subject</th>
+                            <th class="py-3 px-4 text-left">Subject Code</th>
+                            <th class="py-3 px-4 text-left">Marks</th>
+                            <th class="py-3 px-4 text-left">Grade Point</th>
+                            <th class="py-3 px-4 text-left">Grade</th>
+                            <th class="py-3 px-4 text-left">Credits</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mark in marks_data %}
+                        <tr class="border-b border-gray-200 hover:bg-gray-50">
+                            <td class="py-3 px-4 font-semibold">{{ mark.subject_name }}</td>
+                            <td class="py-3 px-4">{{ mark.subject_code }}</td>
+                            <td class="py-3 px-4">
+                                <span class="text-xl font-bold">{{ mark.marks }}</span>/100
+                            </td>
+                            <td class="py-3 px-4">{{ mark.grade_point }}</td>
+                            <td class="py-3 px-4">
+                                <span class="{% if mark.grade == 'F' %}bg-red-500{% else %}bg-green-500{% endif %} text-white px-3 py-1 rounded-full text-sm font-semibold">
+                                    {{ mark.grade }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4">{{ mark.credits }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Result Summary -->
+            <div class="bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl p-6">
+                <h5 class="text-xl font-bold text-gray-800 mb-3">Result Summary</h5>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-600"><strong>CGPA:</strong> 
+                            <span class="text-3xl font-bold text-purple-600">{{ cgpa }}</span>
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600"><strong>Overall Grade:</strong> 
+                            <span class="bg-purple-100 text-purple-700 px-4 py-2 rounded-full font-semibold">{{ overall_grade }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 text-center">
+                <a href="{{ url_for('download_marksheet') }}" 
+                   class="inline-flex items-center gradient-bg text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition transform hover:scale-105">
+                    <i class="fas fa-download mr-2"></i>Download PDF Marksheet
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

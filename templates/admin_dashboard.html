@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="fade-in">
+    <!-- Welcome Banner -->
+    <div class="gradient-bg rounded-2xl p-8 mb-8 text-white shadow-xl">
+        <div class="flex items-center justify-between flex-wrap">
+            <div>
+                <h1 class="text-3xl font-bold mb-2">
+                    Welcome back, {{ session.username }}!
+                </h1>
+                <p class="text-purple-100">Here's what's happening with your institution today.</p>
+            </div>
+            <div class="mt-4 md:mt-0">
+                <div class="bg-white/20 rounded-full px-4 py-2">
+                    <i class="fas fa-calendar-alt mr-2"></i>
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Total Students</p>
+                    <h3 class="text-4xl font-bold text-gray-800 mt-2">{{ total_students }}</h3>
+                    <p class="text-green-500 text-sm mt-2">
+                        <i class="fas fa-arrow-up"></i> +12% from last semester
+                    </p>
+                </div>
+                <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center">
+                    <i class="fas fa-users text-2xl text-white"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Active Subjects</p>
+                    <h3 class="text-4xl font-bold text-gray-800 mt-2">{{ total_subjects }}</h3>
+                    <p class="text-blue-500 text-sm mt-2">
+                        <i class="fas fa-book-open"></i> Current semester
+                    </p>
+                </div>
+                <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center">
+                    <i class="fas fa-book text-2xl text-white"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-2xl p-6 shadow-lg card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Marks Records</p>
+                    <h3 class="text-4xl font-bold text-gray-800 mt-2">{{ total_marks }}</h3>
+                    <p class="text-purple-500 text-sm mt-2">
+                        <i class="fas fa-chart-line"></i> Updated regularly
+                    </p>
+                </div>
+                <div class="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center">
+                    <i class="fas fa-chart-line text-2xl text-white"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions and Info -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+            <div class="gradient-bg px-6 py-4">
+                <h5 class="text-white text-xl font-bold">
+                    <i class="fas fa-bolt mr-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="p-6 space-y-3">
+                <a href="{{ url_for('manage_students') }}" 
+                   class="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-purple-50 transition group">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-user-graduate text-purple-600"></i>
+                        </div>
+                        <span class="font-semibold text-gray-700">Manage Students</span>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition"></i>
+                </a>
+                
+                <a href="{{ url_for('manage_subjects') }}" 
+                   class="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-purple-50 transition group">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-book-open text-blue-600"></i>
+                        </div>
+                        <span class="font-semibold text-gray-700">Manage Subjects</span>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition"></i>
+                </a>
+                
+                <a href="{{ url_for('manage_marks') }}" 
+                   class="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-purple-50 transition group">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-chart-simple text-green-600"></i>
+                        </div>
+                        <span class="font-semibold text-gray-700">Manage Marks</span>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition"></i>
+                </a>
+                
+                <a href="{{ url_for('upload_csv') }}" 
+                   class="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-purple-50 transition group">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-upload text-yellow-600"></i>
+                        </div>
+                        <span class="font-semibold text-gray-700">Bulk Upload (CSV)</span>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition"></i>
+                </a>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+            <div class="gradient-bg px-6 py-4">
+                <h5 class="text-white text-xl font-bold">
+                    <i class="fas fa-info-circle mr-2"></i>System Information
+                </h5>
+            </div>
+            <div class="p-6">
+                <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-lg mb-4">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                        <span class="font-semibold text-green-700">System Status: Fully Operational</span>
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="flex items-center">
+                        <i class="fas fa-calendar-alt text-purple-600 w-8"></i>
+                        <span><strong>Current Academic Year:</strong> 2024-2025</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-clock text-purple-600 w-8"></i>
+                        <span><strong>Exam Session:</strong> Ongoing</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-database text-purple-600 w-8"></i>
+                        <span><strong>Database Status:</strong> Connected</span>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg">
+                    <div class="flex items-start">
+                        <i class="fas fa-lightbulb text-blue-500 mr-2 mt-1"></i>
+                        <div>
+                            <p class="font-semibold text-blue-700">Pro Tip:</p>
+                            <p class="text-sm text-blue-600">Student login credentials are their roll numbers. Default password is also the roll number.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h6 class="font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-chart-line mr-2 text-purple-600"></i>Quick Stats:
+                    </h6>
+                    <div class="mb-2">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Students Enrolled</span>
+                            <span>75%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Results Published</span>
+                            <span>60%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-purple-500 h-2 rounded-full" style="width: 60%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Display current date
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('currentDate').innerHTML = new Date().toLocaleDateString('en-US', options);
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+<!-- edit_student.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="fade-in max-w-3xl mx-auto">
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="gradient-bg px-6 py-4">
+            <h4 class="text-white text-2xl font-bold">
+                <i class="fas fa-user-edit mr-2"></i>Edit Student
+            </h4>
+        </div>
+        <div class="p-8">
+            <form method="POST" class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Roll Number</label>
+                    <input type="text" value="{{ student.roll_number }}" disabled class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg bg-gray-100">
+                    <p class="text-sm text-gray-500 mt-1">Roll number cannot be changed</p>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                    <input type="text" name="name" value="{{ student.name }}" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Email Address</label>
+                    <input type="email" name="email" value="{{ student.email }}" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none">
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Department</label>
+                        <select name="department" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none">
+                            <option value="Computer Science" {% if student.department == 'Computer Science' %}selected{% endif %}>Computer Science</option>
+                            <option value="Information Technology" {% if student.department == 'Information Technology' %}selected{% endif %}>Information Technology</option>
+                            <option value="Electronics & Communication" {% if student.department == 'Electronics & Communication' %}selected{% endif %}>Electronics & Communication</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Semester</label>
+                        <select name="semester" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none">
+                            {% for i in range(1,9) %}
+                            <option value="{{ i }}" {% if student.semester == i %}selected{% endif %}>Semester {{ i }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-4">
+                    <a href="{{ url_for('manage_students') }}" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-3 rounded-lg font-semibold transition">Cancel</a>
+                    <button type="submit" class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold hover:shadow-lg transition">Update Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
