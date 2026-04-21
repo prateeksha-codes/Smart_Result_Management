@@ -1,95 +1,202 @@
-<!-- templates/marksheet_pdf.html -->
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
     <title>Marksheet - {{ student.name }}</title>
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
         body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
+            font-family: 'Times New Roman', Arial, sans-serif;
+            background: white;
+            padding: 30px;
         }
-        .header {
+        
+        .marksheet {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border: 1px solid #ccc;
+            padding: 20px;
+        }
+        
+        /* Header - Project Name */
+        .title {
             text-align: center;
-            margin-bottom: 30px;
-            border-bottom: 2px solid #333;
-            padding-bottom: 20px;
+            border-bottom: 3px solid #000;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
         }
-        .student-info {
-            margin-bottom: 30px;
-            padding: 10px;
-            background: #f5f5f5;
+        
+        .title h1 {
+            font-size: 24px;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
         }
+        
+        .title h3 {
+            font-size: 18px;
+            color: #444;
+        }
+        
+        /* Student Info - RIGHT ALIGNED */
+        .student-details {
+            text-align: right;
+            border-bottom: 1px solid #999;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .student-details p {
+            margin: 4px 0;
+            font-size: 14px;
+        }
+        
+        /* Marks Table */
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 30px;
+            margin: 20px 0;
         }
-        th, td {
-            border: 1px solid #ddd;
+        
+        th {
+            background-color: #2c3e50;
+            color: white;
             padding: 10px;
+            font-size: 13px;
+            border: 1px solid #000;
+            text-align: center;
+        }
+        
+        td {
+            padding: 8px;
+            font-size: 13px;
+            border: 1px solid #999;
+            text-align: center;
+        }
+        
+        td.subject-name {
             text-align: left;
         }
-        th {
-            background-color: #4CAF50;
-            color: white;
-        }
-        .result {
+        
+        /* CGPA Section */
+        .cgpa-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f0f0f0;
             text-align: center;
-            padding: 20px;
-            background: #e8f5e9;
-            margin-top: 20px;
+            border: 1px solid #ccc;
         }
-        .cgpa {
-            font-size: 24px;
+        
+        .cgpa-box h3 {
+            margin-bottom: 10px;
+        }
+        
+        .cgpa-value {
+            font-size: 26px;
             font-weight: bold;
-            color: #2e7d32;
+            color: #2c3e50;
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 11px;
+            border-top: 1px solid #ccc;
+            padding-top: 15px;
+        }
+        
+        @media print {
+            body {
+                padding: 0;
+                margin: 0;
+            }
+            .marksheet {
+                border: none;
+                padding: 0;
+            }
+            th {
+                background-color: #2c3e50 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h2>Student Marksheet</h2>
-        <p>Academic Year 2024-2025</p>
-    </div>
-    
-    <div class="student-info">
-        <p><strong>Name:</strong> {{ student.name }}</p>
-        <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
-        <p><strong>Department:</strong> {{ student.department }}</p>
-        <p><strong>Semester:</strong> {{ student.semester }}</p>
-    </div>
-    
-    <table>
-        <thead>
-            <tr>
-                <th>Subject</th>
-                <th>Marks Obtained</th>
-                <th>Grade</th>
-                <th>Credits</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for mark in marks_data %}
-            <tr>
-                <td>{{ mark.subject_name }}</td>
-                <td>{{ mark.marks }}</td>
-                <td>{{ mark.grade }}</td>
-                <td>{{ mark.credits }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    
-    <div class="result">
-        <h3>Result Summary</h3>
-        <p class="cgpa">CGPA: {{ cgpa }}</p>
-        <p>Status: Pass</p>
-    </div>
-    
-    <div style="margin-top: 50px;">
-        <p>_________________________</p>
-        <p>Registrar Signature</p>
+    <div class="marksheet">
+        
+        <!-- PROJECT NAME (Top Center) -->
+        <div class="title">
+            <h1>SMART RESULT MANAGEMENT SYSTEM</h1>
+            <h3>Academic Performance Report</h3>
+        </div>
+        
+        <!-- STUDENT DETAILS (Right Aligned) -->
+        <div class="student-details">
+            <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
+            <p><strong>Name:</strong> {{ student.name }}</p>
+            <p><strong>Department:</strong> {{ student.department }}</p>
+            <p><strong>Semester:</strong> {{ student.semester }}</p>
+            <p><strong>Email:</strong> {{ student.email }}</p>
+        </div>
+        
+        <!-- MARKS TABLE -->
+        <table>
+            <thead>
+                <tr>
+                    <th width="5%">#</th>
+                    <th width="15%">Sub Code</th>
+                    <th width="40%">Subject Name</th>
+                    <th width="10%">Marks</th>
+                    <th width="10%">Grade</th>
+                    <th width="10%">Credits</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total_points = namespace(value=0) %}
+                {% set total_credits = namespace(value=0) %}
+                
+                {% for mark in marks_data %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ mark.subject_code }}</td>
+                    <td class="subject-name">{{ mark.subject_name }}</td>
+                    <td>{{ mark.marks }}</td>
+                    <td>{{ mark.grade }}</td>
+                    <td>{{ mark.credits }}</td>
+                </tr>
+                {% set total_points.value = total_points.value + (mark.grade_point * mark.credits) %}
+                {% set total_credits.value = total_credits.value + mark.credits %}
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <!-- CGPA SECTION -->
+        <div class="cgpa-box">
+            <h3>RESULT SUMMARY</h3>
+            <p><strong>CGPA:</strong> <span class="cgpa-value">{{ cgpa }}</span> / 10.0</p>
+            <p><strong>Overall Grade:</strong> {{ overall_grade }}</p>
+            <p><strong>Total Credits Earned:</strong> {{ total_credits.value }}</p>
+            <p><strong>Result:</strong> 
+                {% if cgpa >= 5 %}
+                    <span style="color: green; font-weight: bold;">PASS</span>
+                {% else %}
+                    <span style="color: red; font-weight: bold;">FAIL</span>
+                {% endif %}
+            </p>
+        </div>
+        
+        <!-- FOOTER -->
+        <div class="footer">
+            <p>Generated on: {{ now.strftime('%d-%m-%Y %H:%M') }} | This is a system generated document</p>
+        </div>
+        
     </div>
 </body>
 </html>

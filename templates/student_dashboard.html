@@ -32,11 +32,11 @@
                         <i class="fas fa-chart-line text-2xl mb-2 block"></i>
                         <span class="font-semibold">View Analytics</span>
                     </a>
-                    <a href="{{ url_for('download_marksheet') }}" 
-                       class="bg-green-500 hover:bg-green-600 text-white p-4 rounded-xl text-center transition transform hover:scale-105 md:col-span-2">
-                        <i class="fas fa-download text-2xl mb-2 block"></i>
-                        <span class="font-semibold">Download PDF Marksheet</span>
-                    </a>
+        <a href="{{ url_for('download_pdf') }}" target="_blank"
+       class="bg-green-500 hover:bg-green-600 text-white p-4 rounded-xl text-center transition transform hover:scale-105">
+        <i class="fas fa-print text-2xl mb-2 block"></i>
+        <span class="font-semibold">Download PDF Marksheet</span>
+    </a>
                 </div>
             </div>
         </div>

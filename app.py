@@ -457,9 +457,11 @@ def student_marksheet():
     else:
         overall_grade = 'Needs Improvement'
     
+    # ADD THIS LINE - Get current date
+    now = datetime.now()
+    
     return render_template('marksheet.html', student=student, marks_data=marks_data, 
-                         cgpa=round(cgpa, 2), overall_grade=overall_grade)
-
+                         cgpa=round(cgpa, 2), overall_grade=overall_grade, now=now)
 @app.route('/student/analytics')
 @login_required
 def student_analytics():
@@ -524,12 +526,52 @@ def chart_data(student_id):
         'class_average': class_avg
     })
 
-@app.route('/student/download-marksheet')
+# PDF download function disabled - using browser print instead
+# @app.route('/student/download-marksheet')
+# @login_required
+# def download_marksheet():
+#     try:
+#         from weasyprint import HTML
+#         import tempfile
+#         
+#         user = User.query.get(session['user_id'])
+#         student = user.student
+#         
+#         marks_data = []
+#         total_grade_points = 0
+#         total_credits = 0
+#         
+#         for mark in student.marks:
+#             grade_point, grade, classification = get_grade_point(mark.marks_obtained)
+#             marks_data.append({
+#                 'subject_name': mark.subject.subject_name,
+#                 'marks': mark.marks_obtained,
+#                 'grade': grade,
+#                 'credits': mark.subject.credits
+#             })
+#             total_grade_points += grade_point * mark.subject.credits
+#             total_credits += mark.subject.credits
+#         
+#         cgpa = total_grade_points / total_credits if total_credits > 0 else 0
+#         
+#         rendered = render_template('marksheet_pdf.html', student=student, marks_data=marks_data, cgpa=round(cgpa, 2))
+#         
+#         with tempfile.NamedTemporaryFile(delete=True, suffix='.html', mode='w', encoding='utf-8') as tmp_html:
+#             tmp_html.write(rendered)
+#             tmp_html.flush()
+#             pdf = HTML(filename=tmp_html.name).write_pdf()
+#         
+#         return send_file(BytesIO(pdf), download_name=f'marksheet_{student.roll_number}.pdf', as_attachment=True)
+#     except Exception as e:
+#         flash(f'Error generating PDF: {str(e)}. Please ensure weasyprint is installed correctly.', 'danger')
+#         return redirect(url_for('student_marksheet'))
+
+@app.route('/student/download-pdf')
 @login_required
-def download_marksheet():
+def download_pdf():
     try:
-        from weasyprint import HTML
-        import tempfile
+        import pdfkit
+        from io import BytesIO
         
         user = User.query.get(session['user_id'])
         student = user.student
@@ -542,27 +584,50 @@ def download_marksheet():
             grade_point, grade, classification = get_grade_point(mark.marks_obtained)
             marks_data.append({
                 'subject_name': mark.subject.subject_name,
+                'subject_code': mark.subject.subject_code,
                 'marks': mark.marks_obtained,
+                'grade_point': grade_point,
                 'grade': grade,
-                'credits': mark.subject.credits
+                'credits': mark.subject.credits,
+                'classification': classification
             })
             total_grade_points += grade_point * mark.subject.credits
             total_credits += mark.subject.credits
         
         cgpa = total_grade_points / total_credits if total_credits > 0 else 0
         
-        rendered = render_template('marksheet_pdf.html', student=student, marks_data=marks_data, cgpa=round(cgpa, 2))
+        if cgpa >= 9:
+            overall_grade = 'Distinction'
+        elif cgpa >= 8:
+            overall_grade = 'First Class'
+        elif cgpa >= 7:
+            overall_grade = 'Second Class'
+        elif cgpa >= 6:
+            overall_grade = 'Pass Class'
+        else:
+            overall_grade = 'Needs Improvement'
         
-        with tempfile.NamedTemporaryFile(delete=True, suffix='.html', mode='w', encoding='utf-8') as tmp_html:
-            tmp_html.write(rendered)
-            tmp_html.flush()
-            pdf = HTML(filename=tmp_html.name).write_pdf()
+        now = datetime.now()
         
-        return send_file(BytesIO(pdf), download_name=f'marksheet_{student.roll_number}.pdf', as_attachment=True)
+        # Render HTML
+        rendered_html = render_template('marksheet_pdf.html', student=student, marks_data=marks_data,
+                         cgpa=round(cgpa, 2), overall_grade=overall_grade, now=now)
+        
+        # Convert HTML to PDF
+        config = pdfkit.configuration(wkhtmltopdf=r'C:\Program Files\wkhtmltopdf\bin\wkhtmltopdf.exe')
+        pdf = pdfkit.from_string(rendered_html, False, configuration=config)
+        
+        # Send as downloadable file
+        return send_file(
+            BytesIO(pdf),
+            download_name=f'marksheet_{student.roll_number}.pdf',
+            as_attachment=True,
+            mimetype='application/pdf'
+        )
+        
     except Exception as e:
-        flash(f'Error generating PDF: {str(e)}. Please ensure weasyprint is installed correctly.', 'danger')
+        flash(f'Error generating PDF: {str(e)}. Please install wkhtmltopdf.', 'danger')
         return redirect(url_for('student_marksheet'))
-
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
